@@ -25,12 +25,10 @@
   <url><loc>https://keysos.kyiv.ua/rayony/pechersk/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/lypky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/zvirynets/</loc></url>
-  <url><loc>https://keysos.kyiv.ua/rayony/ipodrom/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/pozniaky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/osokorky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/kharkivskyi-masyv/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/bortnychi/</loc></url>
-  <url><loc>https://keysos.kyiv.ua/rayony/sovky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/berezniaky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/rusanivka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/voskresenka/</loc></url>
@@ -46,6 +44,7 @@
   <url><loc>https://keysos.kyiv.ua/rayony/mysholovka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/korchuvate/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/demiivka/</loc></url>
+  <url><loc>https://keysos.kyiv.ua/rayony/ipodrom/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/sviatoshyn/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/nyvky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/akademmistechko/</loc></url>
@@ -56,6 +55,7 @@
   <url><loc>https://keysos.kyiv.ua/rayony/vidradnyi/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/karavaievi-dachi/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/batyieva-hora/</loc></url>
+  <url><loc>https://keysos.kyiv.ua/rayony/sovky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/tsentr/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/lukianivka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/rayony/syrets/</loc></url>
@@ -96,12 +96,10 @@
   <url><loc>https://keysos.kyiv.ua/ru/rayony/pechersk/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/lypky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/zvirynets/</loc></url>
-  <url><loc>https://keysos.kyiv.ua/ru/rayony/ipodrom/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/pozniaky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/osokorky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/kharkivskyi-masyv/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/bortnychi/</loc></url>
-  <url><loc>https://keysos.kyiv.ua/ru/rayony/sovky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/berezniaky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/rusanivka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/voskresenka/</loc></url>
@@ -117,6 +115,7 @@
   <url><loc>https://keysos.kyiv.ua/ru/rayony/mysholovka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/korchuvate/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/demiivka/</loc></url>
+  <url><loc>https://keysos.kyiv.ua/ru/rayony/ipodrom/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/sviatoshyn/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/nyvky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/akademmistechko/</loc></url>
@@ -127,6 +126,7 @@
   <url><loc>https://keysos.kyiv.ua/ru/rayony/vidradnyi/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/karavaievi-dachi/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/batyieva-hora/</loc></url>
+  <url><loc>https://keysos.kyiv.ua/ru/rayony/sovky/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/tsentr/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/lukianivka/</loc></url>
   <url><loc>https://keysos.kyiv.ua/ru/rayony/syrets/</loc></url>

@@ -2,6 +2,8 @@
 """Generates the static KeySos site (uk at root, ru under /ru/) into the project folder.
 This script is a one-off scaffolding helper, not part of the delivered site."""
 import json
+from area_texts import AREA_TEXTS
+from html import unescape as html_unescape
 import os
 import re
 
@@ -182,25 +184,25 @@ def phone_icon():
 DISTRICTS_UK = [
     ("Оболонський", ["Оболонь", "Мінський масив", "Виноградар", "Пуща-Водиця", "Приорка"]),
     ("Подільський", ["Поділ", "Куренівка", "Вітряні гори"]),
-    ("Печерський", ["Печерськ", "Липки", "Звіринець", "Іподром"]),
-    ("Дарницький", ["Позняки", "Осокорки", "Харківський масив", "Бортничі", "Совки"]),
+    ("Печерський", ["Печерськ", "Липки", "Звіринець"]),
+    ("Дарницький", ["Позняки", "Осокорки", "Харківський масив", "Бортничі"]),
     ("Дніпровський", ["Березняки", "Русанівка", "Воскресенка", "Лівобережна", "Микільська слобідка"]),
     ("Деснянський", ["Троєщина", "Вигурівщина-Троєщина", "Лісовий масив", "Північний масив"]),
-    ("Голосіївський", ["Голосіїв", "Теремки", "Феофанія", "Мишоловка", "Корчувате", "Деміївка"]),
+    ("Голосіївський", ["Голосіїв", "Теремки", "Феофанія", "Мишоловка", "Корчувате", "Деміївка", "Іподром"]),
     ("Святошинський", ["Святошин", "Нивки", "Академмістечко", "Виставковий центр", "Жуляни"]),
-    ("Солом'янський", ["Солом'янка", "Чоколівка", "Відрадний", "Караваєві дачі", "Батиєва гора"]),
+    ("Солом'янський", ["Солом'янка", "Чоколівка", "Відрадний", "Караваєві дачі", "Батиєва гора", "Совки"]),
     ("Шевченківський", ["Центр (Хрещатик)", "Лук'янівка", "Сирець", "Татарка", "Шулявка"]),
 ]
 DISTRICTS_RU = [
     ("Оболонский", ["Оболонь", "Минский массив", "Виноградарь", "Пуща-Водица", "Приорка"]),
     ("Подольский", ["Подол", "Куреневка", "Ветряные горы"]),
-    ("Печерский", ["Печерск", "Липки", "Зверинец", "Ипподром"]),
-    ("Дарницкий", ["Позняки", "Осокорки", "Харьковский массив", "Бортничи", "Совки"]),
+    ("Печерский", ["Печерск", "Липки", "Зверинец"]),
+    ("Дарницкий", ["Позняки", "Осокорки", "Харьковский массив", "Бортничи"]),
     ("Днепровский", ["Березняки", "Русановка", "Воскресенка", "Левобережная", "Никольская слободка"]),
     ("Деснянский", ["Троещина", "Вигуровщина-Троещина", "Лесной массив", "Северный массив"]),
-    ("Голосеевский", ["Голосеево", "Теремки", "Феофания", "Мышеловка", "Корчеватое", "Демеевка"]),
+    ("Голосеевский", ["Голосеево", "Теремки", "Феофания", "Мышеловка", "Корчеватое", "Демеевка", "Ипподром"]),
     ("Святошинский", ["Святошин", "Нивки", "Академгородок", "Выставочный центр", "Жуляны"]),
-    ("Соломенский", ["Соломенка", "Чоколовка", "Отрадный", "Караваевы дачи", "Батыева гора"]),
+    ("Соломенский", ["Соломенка", "Чоколовка", "Отрадный", "Караваевы дачи", "Батыева гора", "Совки"]),
     ("Шевченковский", ["Центр (Крещатик)", "Лукьяновка", "Сырец", "Татарка", "Шулявка"]),
 ]
 SUBURBS_UK = ["Бровари", "Бориспіль", "Вишневе", "Ірпінь", "Буча", "Гостомель", "Боярка",
@@ -330,54 +332,29 @@ def rayon_intro(area, index):
 
 
 def build_rayon_faq(area, index):
-    area_name = aname(area)
-    raion_name = araion_name(area)
-    service_variants = [
-      ("відкриття вхідних дверей", "захлопнутих дверей або несправного циліндра"),
-      ("аварійне відкриття автомобіля", "зачиненого авто або втрачених автоключів"),
-      ("відкриття замків квартири", "заклиненого замка чи дверної фурнітури"),
-      ("відкриття гаражних воріт", "зламаного замка або заблокованих воріт"),
-      ("відкриття сейфа", "втрати коду, ключа або несправності механізму"),
-    ]
-    service_name, service_problem = service_variants[index % len(service_variants)]
-    nearby = [a for a in AREAS if a["raion_slug"] == area["raion_slug"] and a["slug"] != area["slug"]]
-    nearby_name = aname(nearby[index % len(nearby)]) if nearby else raion_name
+    n = aname(area)
+    near = [a for a in AREAS if a["raion_slug"] == area["raion_slug"] and a["slug"] != area["slug"]]
+    near_names = ", ".join(aname(near[(index + i) % len(near)]) for i in range(min(2, len(near))))
     if LANG == "uk":
-      variants = [
-        (f"Як викликати майстра для {service_name} у {area_name}?",
-         f"Зателефонуйте за номером {PHONE_DISPLAY} і назвіть адресу в {area_name}. Диспетчер уточнить деталі {service_problem}, зорієнтує за ціною та направить майстра."),
-        (f"Скільки чекати на аварійний виїзд у {area_name}?",
-         f"У межах {area_name} та {raion_name} району майстер зазвичай прибуває протягом 20–30 хвилин. Точний час залежить від дорожньої ситуації та адреси виклику."),
-        (f"Скільки коштує відкриття замка в {area_name}?",
-         f"Ціна залежить від типу замка, складності доступу та часу роботи. У {area_name} вартість називаємо до початку робіт, без прихованих доплат."),
-        (f"Чи можна відкрити двері або авто в {area_name} без пошкоджень?",
-         f"Так, спочатку майстер у {area_name} застосовує неруйнівні інструменти та підбирає спосіб під конкретний замок. Про можливі ризики попереджаємо до роботи."),
-        (f"Чи виїжджаєте з {raion_name} району до сусідніх локацій?",
-         f"Так, працюємо по всьому {raion_name} району, зокрема між {area_name} та {nearby_name}, а також приймаємо термінові заявки 24/7."),
-      ]
+        faq = [
+            (f"{n}: як викликати майстра?", f"Зателефонуйте за номером {PHONE_DISPLAY} і назвіть адресу. Диспетчер уточнить, що сталося, зорієнтує за ціною та направить майстра."),
+            (f"{n}: скільки чекати на майстра?", "Зазвичай 20–30 хвилин. Точний час залежить від дорожньої ситуації та адреси виклику."),
+            (f"{n}: скільки коштує відкрити замок?", "Відкриття дверей квартири — від 500 грн, авто та гаража — від 600 грн, сейфа — від 700 грн. Точну ціну майстер називає до початку робіт."),
+            (f"{n}: чи можна відкрити двері або авто без пошкоджень?", "У більшості випадків так: майстер спочатку застосовує неруйнівні інструменти. Про можливі ризики попереджаємо до початку роботи."),
+        ]
+        if near_names:
+            faq.append((f"{n}: чи виїжджаєте в сусідні локації?", f"Так, зокрема сюди: {near_names}. Заявки приймаємо 24/7."))
     else:
-      service_variants_ru = [
-        ("вскрытие входной двери", "захлопнувшейся двери или неисправного цилиндра"),
-        ("аварийное вскрытие автомобиля", "запертого авто или утерянных автоключей"),
-        ("вскрытие замка квартиры", "заклинившего замка или дверной фурнитуры"),
-        ("вскрытие гаражных ворот", "сломанного замка или заблокированных ворот"),
-        ("вскрытие сейфа", "утери кода, ключа или неисправности механизма"),
-      ]
-      service_name, service_problem = service_variants_ru[index % len(service_variants_ru)]
-      variants = [
-        (f"Как вызвать мастера для услуги «{service_name}» в районе {area_name}?",
-         f"Позвоните по номеру {PHONE_DISPLAY} и назовите адрес в районе {area_name}. Диспетчер уточнит детали: {service_problem}, сориентирует по цене и направит мастера."),
-        (f"Сколько ждать аварийный выезд в районе {area_name}?",
-         f"В пределах {area_name} и района {raion_name} мастер обычно приезжает в течение 20–30 минут. Точное время зависит от дорожной ситуации и адреса вызова."),
-        (f"Сколько стоит вскрытие замка в районе {area_name}?",
-         f"Цена зависит от типа замка, сложности доступа и времени работы. В районе {area_name} стоимость называем до начала работ, без скрытых доплат."),
-        (f"Можно ли открыть дверь или авто в районе {area_name} без повреждений?",
-         f"Да, сначала мастер в районе {area_name} применяет неразрушающие инструменты и выбирает способ под конкретный замок. О возможных рисках предупреждаем до работы."),
-        (f"Выезжаете ли вы из района {raion_name} в соседние локации?",
-         f"Да, работаем по всему району {raion_name}, в том числе между {area_name} и локацией {nearby_name}, и принимаем срочные заявки 24/7."),
-      ]
-    shift = index % len(variants)
-    return variants[shift:] + variants[:shift]
+        faq = [
+            (f"{n}: как вызвать мастера?", f"Позвоните по номеру {PHONE_DISPLAY} и назовите адрес. Диспетчер уточнит, что случилось, сориентирует по цене и направит мастера."),
+            (f"{n}: сколько ждать мастера?", "Обычно 20–30 минут. Точное время зависит от дорожной ситуации и адреса вызова."),
+            (f"{n}: сколько стоит вскрыть замок?", "Вскрытие двери квартиры — от 500 грн, авто и гаража — от 600 грн, сейфа — от 700 грн. Точную цену мастер называет до начала работ."),
+            (f"{n}: можно ли открыть дверь или авто без повреждений?", "В большинстве случаев да: мастер сначала применяет неразрушающие инструменты. О возможных рисках предупреждаем до начала работы."),
+        ]
+        if near_names:
+            faq.append((f"{n}: выезжаете ли в соседние локации?", f"Да, в частности сюда: {near_names}. Заявки принимаем 24/7."))
+    shift = index % len(faq)
+    return faq[shift:] + faq[:shift]
 
 
 # --------------------------------------------------------------------------
@@ -718,6 +695,7 @@ def head(title, description, canonical_path, extra_ld=""):
   <meta property="og:description" content="{description}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="https://{DOMAIN}/assets/img/icon-512.png">
   <meta name="theme-color" content="#0f1620">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32x32.png">
@@ -734,12 +712,15 @@ def local_business_ld():
     return f"""  <script type="application/ld+json">
   {{
     "@context": "https://schema.org",
-    "@type": "HomeAndConstructionBusiness",
+    "@type": "Locksmith",
+    "@id": "https://{DOMAIN}/#business",
     "name": "{BRAND}",
+    "image": "https://{DOMAIN}/assets/img/icon-512.png",
+    "logo": "https://{DOMAIN}/assets/img/icon-512.png",
     "url": "https://{DOMAIN}{href('/')}",
     "telephone": "{PHONE_TEL.replace('tel:', '')}",
-    "priceRange": "від 150 грн",
-    "areaServed": "Київ",
+    "priceRange": "від 400 грн",
+    "areaServed": ["Київ", "Бровари", "Бориспіль", "Ірпінь", "Буча"],
     "address": {{
       "@type": "PostalAddress",
       "addressLocality": "Київ",
@@ -779,10 +760,46 @@ def service_ld(name, description, url_path):
     "name": {json.dumps(name, ensure_ascii=False)},
     "description": {json.dumps(description, ensure_ascii=False)},
     "areaServed": "Київ",
-    "provider": {{"@type": "HomeAndConstructionBusiness", "name": "{BRAND}"}},
+    "provider": {{"@type": "Locksmith", "@id": "https://{DOMAIN}/#business", "name": "{BRAND}", "telephone": "{PHONE_TEL.replace('tel:', '')}"}},
     "url": "https://{DOMAIN}{href(url_path)}"
   }}
   </script>"""
+
+
+def answer_block(path):
+    uk = LANG == "uk"
+    svc = next((x for x in SERVICES if path == f"/{x['slug']}/"), None)
+    if path != "/" and svc is None:
+        return ""
+    s0 = svc or SERVICES[0]
+    q = (f"{sname(s0)} у Києві: коротко" if uk else f"{sname(s0)} в Киеве: коротко") if svc else ("Відкриття замків у Києві: коротко" if uk else "Вскрытие замков в Киеве: коротко")
+    if uk:
+        a = f"{BRAND} — цілодобовий виїзд майстра по Києву та передмістю. {sname(s0)}: {sprice(s0).lower()}. Середній час приїзду — 20–30 хвилин, точну ціну майстер називає до початку робіт."
+        labels = ("Ціна", "Приїзд", "Графік", "Телефон"); eta = "20–30 хв"
+    else:
+        a = f"{BRAND} — круглосуточный выезд мастера по Киеву и пригороду. {sname(s0)}: {sprice(s0).lower()}. Среднее время приезда — 20–30 минут, точную цену мастер называет до начала работ."
+        labels = ("Цена", "Приезд", "График", "Телефон"); eta = "20–30 мин"
+    facts = (sprice(s0), eta, "24/7", f'<a href="{PHONE_TEL}">{PHONE_DISPLAY}</a>')
+    items = "".join(f"<div><dt>{k}</dt><dd>{v}</dd></div>" for k, v in zip(labels, facts))
+    return f"""
+  <section class="answer-section">
+    <div class="container">
+      <div class="answer-card">
+        <h2>{q}</h2>
+        <p>{a}</p>
+        <dl class="answer-facts">{items}</dl>
+      </div>
+    </div>
+  </section>"""
+
+
+def llms_txt():
+    global LANG
+    LANG = "uk"
+    lines = [f"# {BRAND}", "", f"> Аварійне відкриття замків, дверей, авто та сейфів у Києві та передмісті. Цілодобово. Телефон: {PHONE_DISPLAY}.", "", "## Послуги та ціни", ""]
+    lines += [f"- [{sname(x)}](https://{DOMAIN}/{x['slug']}/): {sprice(x)}" for x in SERVICES]
+    lines += ["", "## Інше", "", f"- [Ціни](https://{DOMAIN}/tsiny/)", f"- [Райони виїзду](https://{DOMAIN}/rayony/)", f"- [Контакти](https://{DOMAIN}/kontakty/)", f"- [Русская версия](https://{DOMAIN}/ru/)", ""]
+    return "\n".join(lines)
 
 
 def lang_switch(active_path):
@@ -999,6 +1016,22 @@ def offer_banner():
 
 
 def page(title, description, canonical_path, active_path, body, extra_ld=""):
+    block = answer_block(canonical_path)
+    if block:
+        body = body.replace("</section>", "</section>\n" + block, 1)
+    crumbs = re.findall(r'<(?:div|nav) class="breadcrumbs?"[^>]*>(.*?)</(?:div|nav)>', body, re.S)
+    if crumbs:
+        parts = re.findall(r'<(a|span)(?: href="([^"]*)")?[^>]*>([^<]+)</\1>', crumbs[0])
+        parts = [(u, n.strip()) for _, u, n in parts if n.strip() not in ("/", "›", "—", "»", "→")]
+        items = []
+        for pos, (u, n) in enumerate(parts, 1):
+            item = {"@type": "ListItem", "position": pos, "name": html_unescape(n)}
+            url = u.split("#")[0] if u else (href(canonical_path) if pos == len(parts) else "")
+            if url:
+                item["item"] = f"https://{DOMAIN}{url}"
+            items.append(item)
+        data = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": items}
+        extra_ld += '\n  <script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>'
     return f"""<!DOCTYPE html>
 <html lang="{LANG}">
 <head>
@@ -1925,23 +1958,24 @@ def build_rayon_page(area, index):
     )
     area_name = aname(area)
     raion_name = araion_name(area)
-    intro = rayon_intro(area, index)
+    t_uk, d_uk, t_ru, d_ru = AREA_TEXTS[area["slug"]]
+    intro, local_p = (t_uk, d_uk) if LANG == "uk" else (t_ru, d_ru)
     if LANG == "uk":
-      title = f"Відкриття замків у {area_name} — {raion_name} район Київ | {BRAND}"
-      description = f"Аварійне відкриття дверей, авто, сейфів та гаражів у {area_name} ({raion_name}, Київ). Швидкий виїзд 24/7, без пошкоджень і без прихованих доплат."
+      title = f"Відкрити замок: {area_name} — 24/7, від 500 грн | {BRAND}"
+      description = f"{area_name}: аварійне відкриття дверей від 500 грн, авто та гаражів від 600 грн. Виїзд 20–30 хв, 24/7. Тел. {PHONE_DISPLAY}."
       h1 = f"Аварійне відкриття замків — {area_name}"
       services_p = (
-        f"{area_name} ({raion_name} район) — одна з локацій, куди ми виїжджаємо найчастіше. У цій частині Києва ми працюємо з дверима, автоключами, гаражами та сейфами, причому підхід до кожного виклику адаптується під тип конструкції і складність доступу."
+        f"Майстер приїжджає зазвичай за 20–30 хвилин і називає точну ціну до початку робіт."
       )
-      nearby_p = f"Також виїжджаємо в сусідні локації {raion_name} району:"
+      nearby_p = "Також виїжджаємо в сусідні локації:"
     else:
-      title = f"Вскрытие замков в {area_name} — район {raion_name} Киев | {BRAND}"
-      description = f"Аварийное вскрытие дверей, авто, сейфов и гаражей в {area_name} (район {raion_name}, Киев). Быстрый выезд 24/7, без повреждений и скрытых доплат."
+      title = f"Вскрыть замок: {area_name} — 24/7, от 500 грн | {BRAND}"
+      description = f"{area_name}: аварийное вскрытие дверей от 500 грн, авто и гаражей от 600 грн. Выезд 20–30 мин, 24/7. Тел. {PHONE_DISPLAY}."
       h1 = f"Аварийное вскрытие замков — {area_name}"
       services_p = (
-        f"{area_name} (район {raion_name}) — одна из локаций, куда мы выезжаем чаще всего. В этой части Киева мы работаем с дверями, автоключами, гаражами и сейфами, причём подход к каждому вызову адаптируется под тип конструкции и сложность доступа."
+        f"Мастер приезжает обычно за 20–30 минут и называет точную цену до начала работ."
       )
-      nearby_p = f"Также выезжаем в соседние локации района {raion_name}:"
+      nearby_p = "Также выезжаем в соседние локации:"
     rayon_faq = build_rayon_faq(area, index)
     body = f"""  <section class="page-hero">
     <div class="container">
@@ -1955,6 +1989,7 @@ def build_rayon_page(area, index):
     <div class="container two-col">
       <div class="content-block">
         <h2>{t('rayon_page_services_h2_prefix')} {area_name}</h2>
+        <p>{local_p}</p>
         <p>{services_p}</p>
         <ul class="plain">
           <li>{t('rayon_page_li1')}</li>
@@ -2090,6 +2125,7 @@ Allow: /
 Sitemap: https://{DOMAIN}/sitemap.xml
 """
     write("robots.txt", robots)
+    write("llms.txt", llms_txt())
 
     urls = logical_urls()
     entries = [f"https://{DOMAIN}{u}" for u in urls] + [f"https://{DOMAIN}{to_ru_path(u)}" for u in urls]

@@ -1322,3 +1322,14 @@ html.js .reveal.is-visible { opacity: 1; transform: translateY(0); }
   overflow: hidden;
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.01));
 }
+
+/* Short answer card */
+.answer-section { padding: 28px 0 24px; }
+.answer-card { border: 1px solid rgba(224, 178, 98, 0.3); border-radius: 16px; padding: 24px; background: rgba(255, 255, 255, 0.02); }
+.answer-card h2 { font-size: 21px; margin: 0 0 10px; }
+.answer-card p { color: var(--color-text-dim); font-size: 15.5px; margin: 0 0 18px; max-width: 780px; }
+.answer-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0; }
+.answer-facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--color-text-dim); }
+.answer-facts dd { margin: 4px 0 0; font-weight: 700; color: var(--color-gold); }
+.answer-facts a { color: inherit; white-space: nowrap; }
+@media (max-width: 700px) { .answer-facts { grid-template-columns: 1fr 1fr; } .answer-card { padding: 18px; } }
