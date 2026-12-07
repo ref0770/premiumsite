@@ -736,6 +736,26 @@ def local_business_ld():
   </script>"""
 
 
+def organization_ld():
+    return f"""  <script type="application/ld+json">
+  {{
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://{DOMAIN}/#organization",
+    "name": "{BRAND}",
+    "url": "https://{DOMAIN}/",
+    "logo": "https://{DOMAIN}/assets/img/icon-512.png",
+    "contactPoint": {{
+      "@type": "ContactPoint",
+      "telephone": "{PHONE_TEL.replace('tel:', '')}",
+      "contactType": "customer service",
+      "areaServed": "UA",
+      "availableLanguage": ["uk", "ru"]
+    }}
+  }}
+  </script>"""
+
+
 def faq_ld(faq_pairs):
     items = ",\n      ".join(
         f'{{"@type":"Question","name":{json.dumps(q, ensure_ascii=False)},"acceptedAnswer":{{"@type":"Answer","text":{json.dumps(a, ensure_ascii=False)}}}}}'
@@ -1185,7 +1205,7 @@ def build_home():
         canonical_path="/",
         active_path="/",
         body=body,
-        extra_ld=local_business_ld() + "\n" + faq_ld(FAQ_GENERAL[LANG]),
+        extra_ld=local_business_ld() + "\n" + organization_ld() + "\n" + faq_ld(FAQ_GENERAL[LANG]),
     )
 
 
